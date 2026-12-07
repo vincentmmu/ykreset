@@ -1,0 +1,10 @@
+ykreset
+=======
+
+reset a yubikey and leave only fido2 and oath enabled over usb.
+
+usage: ykreset SERIAL
+
+the serial is shown by 'ykman list --serials'. needs ykman and a running pcscd.
+
+warning: this erases ALL data on the yubikey.

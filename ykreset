@@ -1,0 +1,37 @@
+#!/bin/sh
+# reset a yubikey and leave only fido2 and oath enabled over usb.
+
+set -e
+
+if [ $# -ne 1 ]; then
+	printf 'usage: %s SERIAL\n' "${0##*/}" >&2
+	exit 1
+fi
+
+s=$1
+
+yk() {
+	ykman --device "$s" "$@"
+}
+
+yk info
+printf '\nwarning: this erases ALL data on yubikey %s.\n' "$s"
+printf "continue? type 'yes': "
+read -r input
+[ "$input" = yes ] || exit 1
+
+yk config usb --enable-all -f
+sleep 3
+
+yk fido reset
+yk hsmauth reset -f
+yk oath reset -f
+yk openpgp reset -f
+yk otp delete 1 -f || true
+yk otp delete 2 -f || true
+yk piv reset -f
+# yk sd reset -f  # needs a newer ykman
+
+yk config usb --disable otp --disable u2f --disable piv --disable openpgp --disable hsmauth -f
+sleep 3
+yk config nfc --disable-all -f
